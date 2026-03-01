@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yang Hao的个人空间</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            list-style: none;
+            text-decoration: none;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* ================= 左侧导航：超大间距优化 ================= */
+        .shell {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 84px;
+            height: 100vh;
+            background: #1e1e2e;
+            z-index: 999;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+            padding: 50px 0; 
+        }
+
+        .shell:hover { width: 240px; }
+
+        #logo { text-align: center; font-size: 32px; margin-bottom: 20px;}
+
+        .nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+            gap: 80px; /* 侧边栏大间距 */
+        }
+
+        .nav li, .shell-bottom li { margin: 0 12px; }
+
+        .nav li a, .shell-bottom li a {
+            display: flex;
+            align-items: center;
+            height: 56px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #adb5bd;
+        }
+
+        .icon { min-width: 60px; display: flex; justify-content: center; align-items: center; font-size: 24px; }
+        .text { font-size: 15px; font-weight: 500; white-space: nowrap; opacity: 0; transition: 0.3s; margin-left: 5px; }
+        .shell:hover .text { opacity: 1; }
+
+        .nav li.active a {
+            background: #ffad32;
+            color: #fff;
+            box-shadow: 0 10px 25px rgba(255, 173, 50, 0.4);
+        }
+
+        .nav li:hover:not(.active) a { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+        /* ================= 主内容区域 ================= */
+        .main {
+            margin-left: 84px;
+            padding: 40px;
+            transition: margin-left 0.4s;
+            min-height: 100vh;
+        }
+
+        .shell:hover ~ .main { margin-left: 240px; }
+
+        .page { display: none; max-width: 1000px; margin: 0 auto; animation: fadeIn 0.5s ease; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ================= 个人简历卡片 ================= */
+        .resume-card {
+            background: #fff;
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .avatar-box {
+            width: 120px;
+            height: 120px;
+            border-radius: 30px;
+            background: #f0f0f0;
+            border: 4px solid #fff;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+        }
+        .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        .user-info h1 { font-size: 32px; color: #1e1e2e; margin-bottom: 8px; }
+        .tag-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .tag { padding: 4px 12px; background: #f0f2f5; border-radius: 8px; font-size: 13px; color: #666; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffad32;
+        }
+
+        .info-item { margin-bottom: 10px; font-size: 15px; color: #444; }
+        .info-item b { color: #888; width: 80px; display: inline-block; }
+
+        /* 动漫图库区 */
+        .anime-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .anime-item {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 3/4; /* 强制 3:4 比例 */
+            background: #eee;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .anime-item img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+        .anime-item:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+
+        .anime-name {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 15px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* 网格导航 */
+        .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+        .link-card { background: #fff; padding: 25px; border-radius: 20px; text-align: center; border: 1px solid #eee; transition: 0.3s; color: inherit; }
+        .link-card:hover { border-color: #ffad32; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .card-icon { font-size: 32px; margin-bottom: 15px; }
+
+        /* ================= 音乐板块增强版 ================= */
+        .music-header { 
+            background: linear-gradient(135deg, #1e1e2e, #3a3a55); 
+            color: #fff; 
+            padding: 40px; 
+            border-radius: 30px; 
+            margin-bottom: 25px; 
+            display: flex; 
+            align-items: center; 
+            gap: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .music-player-container { 
+            background: #fff; 
+            border-radius: 30px; 
+            padding: 20px; 
+            box-shadow: 0 25px 60px rgba(0,0,0,0.12); 
+            overflow: hidden; 
+            transition: transform 0.3s ease;
+        }
+        
+        .music-player-container:hover { transform: scale(1.01); }
+
+    </style>
+</head>
+
+<body>
+
+<div class="shell">
+    <div id="logo">🐐</div>
+    <ul class="nav">
+        <li class="active" data-page="resume">
+            <a><div class="icon">👤</div><div class="text">个人简历</div></a>
+        </li>
+        <li data-page="webnav">
+            <a><div class="icon">🧭</div><div class="text">常用导航</div></a>
+        </li>
+        <li data-page="music">
+            <a><div class="icon">🎵</div><div class="text">我的音乐</div></a>
+        </li>
+    </ul>
+
+    <div class="shell-bottom">
+        <li><a><div class="icon">⚙️</div><div class="text">设置中心</div></a></li>
+    </div>
+</div>
+
+<div class="main">
+    <div class="page active" id="resume">
+        <div class="resume-card">
+            <div class="profile-header">
+                <div class="avatar-box">
+                    <img src="img/头像.jpg" alt="头像">
+                </div>
+                <div class="user-info">
+                    <h1>Yang Hao</h1>
+                    <div class="tag-group">
+                        <span class="tag">年龄：22</span>
+                        <span class="tag">性别：男</span>
+                        <span class="tag">📍 四川 · 雅安</span>
+                    </div>
+                    <p style="margin-top: 15px; color: #666; font-style: italic;">"一名平平无奇的 GISer，在代码与地图中寻找诗意。"</p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-section">
+                    <h3>🎓 教育 & 技能</h3>
+                    <div class="info-item"><b>本科:</b> 四川农业大学</div>
+                    <div class="info-item"><b>专业:</b> 地理信息科学 (GIS)</div>
+                    <div class="info-item" style="margin-top: 15px;"><b>技术栈:</b></div>
+                    <div class="tag-group">
+                        <span class="tag" style="background: #eef2ff; color: #6366f1;">ENVI</span>
+                        <span class="tag" style="background: #ecfdf5; color: #10b981;">GEE</span>
+                        <span class="tag" style="background: #fff7ed; color: #f97316;">HTML5</span>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>🎮 兴趣 & 联系</h3>
+                    <div class="info-item"><b>爱好:</b> 健身、打游戏</div>
+                    <div class="info-item"><b>邮箱:</b> 319489139@qq.com</div>
+                    <div class="info-item"><b>状态:</b> 正在努力进修中...</div>
+                </div>
+            </div>
+
+            <div class="info-section" style="margin-top: 40px;">
+                <h3>🎬 喜欢的动漫 (新海诚系列)</h3>
+                <div class="anime-gallery">
+                    <div class="anime-item">
+                        <img src="img/你的名字.png" alt="你的名字">
+                        <div class="anime-name">你的名字</div>
+                    </div>
+                    <div class="anime-item">
+                        <img src="img/天气之子.png" alt="天气之子">
+                        <div class="anime-name">天气之子</div>
+                    </div>
+                    <div class="anime-item">
+                        <img src="img/言叶之庭.png" alt="言叶之庭">
+                        <div class="anime-name">言叶之庭</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page" id="webnav">
+        <h2 style="margin-bottom: 25px; padding-left: 10px; border-left: 5px solid #ffad32;">我的数字工具箱</h2>
+        <div class="nav-grid">
+            <a href="https://code.earthengine.google.com/" target="_blank" class="link-card">
+                <div class="card-icon">🌍</div>
+                <h4>GEE</h4>
+                <p style="font-size: 13px; color: #888; margin-top: 8px;">遥感大数据处理平台</p>
+            </a>
+            <a href="https://github.com/" target="_blank" class="link-card">
+                <div class="icon" style="font-size: 32px; margin-bottom: 10px;">🐱</div>
+                <h4>GitHub</h4>
+                <p style="font-size: 13px; color: #888; margin-top: 8px;">全球代码托管平台</p>
+            </a>
+            <a href="https://navnav.co" target="_blank" class="link-card">
+                <div class="card-icon">🧭</div>
+                <h4>NavNav</h4>
+                <p style="font-size: 13px; color: #888; margin-top: 8px;">精选前端导航案例</p>
+            </a>
+            <a href="https://uiverse.io" target="_blank" class="link-card">
+                <div class="card-icon">✨</div>
+                <h4>Uiverse</h4>
+                <p style="font-size: 13px; color: #888; margin-top: 8px;">开源 UI 元素社区</p>
+            </a>
+            <a href="https://www.w3school.com.cn/" target="_blank" class="link-card">
+                <div class="card-icon">📖</div>
+                <h4>W3School</h4>
+                <p style="font-size: 13px; color: #888; margin-top: 8px;">Web 技术教程</p>
+            </a>
+            <a href="https://www.bilibili.com/" target="_blank" class="link-card">
+                <div class="card-icon">📺</div>
+                <h4>Bilibili</h4>
+                <p style="font-size: 13px; color: #888; margin-top: 8px;">学习(鬼畜)圣地</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="page" id="music">
+        <div class="music-header">
+            <div style="font-size: 55px; filter: drop-shadow(0 0 12px rgba(255,173,50,0.6));">🎧</div>
+            <div style="margin-left: 10px;">
+                <h2 style="color: #ffad32; font-size: 30px;">我的私人歌单</h2>
+                <p style="color: rgba(255,255,255,0.7); margin-top: 8px; font-size: 15px;">
+                    正在同步网易云歌单：<b>中文</b> (ID: 13681010312) · 83首精选
+                </p>
+            </div>
+        </div>
+
+        <div class="music-player-container">
+            <iframe 
+                frameborder="no" 
+                border="0" 
+                marginwidth="0" 
+                marginheight="0" 
+                width="100%" 
+                height="700" 
+                src="//music.163.com/outchain/player?type=0&id=13681010312&auto=0&height=650">
+            </iframe>
+        </div>
+        <p style="text-align: center; color: #94a3b8; font-size: 14px; margin-top: 25px;">
+            💡 提示：点击列表中的歌曲即可自由切换，高度已适配完整歌单显示
+        </p>
+    </div>
+</div>
+
+<script>
+    const navItems = document.querySelectorAll('.nav li[data-page]');
+    const pages = document.querySelectorAll('.page');
+
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const target = item.dataset.page;
+            navItems.forEach(li => li.classList.remove('active'));
+            item.classList.add('active');
+            pages.forEach(page => {
+                page.classList.toggle('active', page.id === target);
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
